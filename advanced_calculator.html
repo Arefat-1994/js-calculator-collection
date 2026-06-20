@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Calculator</title>
+
+<style>
+:root{
+  --bg:#0f172a; --panel:#1e293b; --btn:#334155;
+  --accent:#38bdf8; --txt:#e5e7eb;
+}
+body{
+  margin:0; background:var(--bg); color:var(--txt);
+  font-family:Arial, sans-serif;
+  display:flex; justify-content:center; align-items:center;
+  min-height:100vh;
+}
+.app{
+  display:flex;
+  width:440px;
+  background:var(--panel);
+  border-radius:16px;
+  box-shadow:0 10px 30px #000;
+  overflow:hidden;
+}
+
+
+.sidebar{
+  width:45px;
+  background:#020617;
+  transition:.3s;
+}
+.sidebar.open{width:160px}
+.sidebar button{
+  width:100%;
+  padding:10px;
+  background:var(--btn);
+  border:none;
+  color:white;
+  cursor:pointer;
+}
+.sidebar button:hover{background:var(--accent); color:black}
+
+.menu{
+  display:none;
+  padding:6px;
+}
+.sidebar.open .menu{display:block}
+
+.menu-item{
+  margin-top:6px;
+}
+.menu-title{
+  background:#475569;
+  padding:6px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:13px;
+}
+.menu-content{
+  display:none;
+  margin-top:5px;
+}
+.menu-content button, .menu-content select{
+  margin-top:4px;
+  width:100%;
+  padding:5px;
+  background:var(--btn);
+  border:none;
+  color:white;
+  border-radius:5px;
+}
+.menu-content button:hover, .menu-content select:hover{
+  background:var(--accent); color:black;
+}
+
+
+.calc{flex:1; padding:12px}
+.display{
+  background:black; color:#00ffcc;
+  padding:15px; font-size:22px;
+  border-radius:10px;
+  text-align:right;
+  margin-bottom:10px;
+}
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+button{
+  padding:14px;
+  font-size:15px;
+  background:var(--btn);
+  border:none;
+  border-radius:8px;
+  color:white;
+}
+button:hover{background:var(--accent); color:black}
+.op{background:#475569}
+.eq{background:#22c55e; color:black}
+.clr{background:#ef4444}
+.hidden{display:none}
+
+.graph{
+  margin-top:8px;
+  background:black;
+  border-radius:10px;
+}
+canvas{width:100%; height:160px}
+
+@media(max-width:480px){
+  .app{width:95%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+
+<div class="sidebar" id="sidebar">
+  <button onclick="toggleSidebar()">☰</button>
+
+  <div class="menu">
+
+    <div class="menu-item">
+      <div class="menu-title" onclick="toggleMenu('modeMenu')">⚙ Mode</div>
+      <div class="menu-content" id="modeMenu">
+        <select onchange="toggleMode(this.value)">
+          <option value="standard">Standard</option>
+          <option value="scientific">Scientific</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <div class="menu-title" onclick="toggleMenu('angleMenu')">📐 Angle</div>
+      <div class="menu-content" id="angleMenu">
+        <select onchange="angle=this.value">
+          <option value="rad">Radian</option>
+          <option value="deg">Degree</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <div class="menu-title" onclick="toggleMenu('memoryMenu')">💾 Memory</div>
+      <div class="menu-content" id="memoryMenu">
+        <button onclick="memClear()">MC</button>
+        <button onclick="memAdd()">M+</button>
+        <button onclick="memSub()">M-</button>
+        <button onclick="memRecall()">MR</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="calc">
+  <div class="display" id="display">0</div>
+
+  <div class="buttons">
+    <button class="clr" onclick="clearAll()">C</button>
+    <button onclick="back()">⌫</button>
+    <button onclick="insert('(')">(</button>
+    <button onclick="insert(')')">)</button>
+
+    <button class="sci hidden" onclick="insert('sin(')">sin</button>
+    <button class="sci hidden" onclick="insert('cos(')">cos</button>
+    <button class="sci hidden" onclick="insert('tan(')">tan</button>
+    <button class="op" onclick="insert('/')">÷</button>
+
+    <button class="sci hidden" onclick="insert('log(')">log</button>
+    <button class="sci hidden" onclick="insert('sqrt(')">√</button>
+    <button class="sci hidden" onclick="insert('^')">xʸ</button>
+    <button class="op" onclick="insert('*')">×</button>
+
+    <button onclick="insert('7')">7</button>
+    <button onclick="insert('8')">8</button>
+    <button onclick="insert('9')">9</button>
+    <button class="op" onclick="insert('-')">−</button>
+
+    <button onclick="insert('4')">4</button>
+    <button onclick="insert('5')">5</button>
+    <button onclick="insert('6')">6</button>
+    <button class="op" onclick="insert('+')">+</button>
+
+    <button onclick="insert('1')">1</button>
+    <button onclick="insert('2')">2</button>
+    <button onclick="insert('3')">3</button>
+    <button class="eq" onclick="calculate()">=</button>
+
+    <button onclick="insert('0')" style="grid-column:span 2">0</button>
+    <button onclick="insert('.')">.</button>
+    <button class="sci hidden" onclick="insert('π')">π</button>
+    <button class="sci hidden" onclick="insert('e')">e</button>
+  </div>
+
+  <div class="graph sci hidden">
+    <canvas id="graph"></canvas>
+  </div>
+</div>
+
+</div>
+
+<script>
+let display=document.getElementById("display");
+let angle="rad", memory=0;
+
+function toggleSidebar(){
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function toggleMenu(id){
+  document.querySelectorAll(".menu-content").forEach(m=>{
+    if(m.id!==id) m.style.display="none";
+  });
+  const menu=document.getElementById(id);
+  menu.style.display = menu.style.display==="block" ? "none" : "block";
+}
+
+function insert(v){
+  if(display.innerText==="0") display.innerText="";
+  display.innerText+=v;
+}
+function clearAll(){display.innerText="0";}
+function back(){display.innerText=display.innerText.slice(0,-1)||"0";}
+function toRad(x){return angle==="deg"?x*Math.PI/180:x;}
+
+function calculate(){
+  try{
+    let exp=display.innerText
+      .replace(/π/g,"Math.PI")
+      .replace(/e/g,"Math.E")
+      .replace(/÷/g,"/")
+      .replace(/×/g,"*")
+      .replace(/\^/g,"**");
+
+    let sin=x=>Math.sin(toRad(x));
+    let cos=x=>Math.cos(toRad(x));
+    let tan=x=>Math.tan(toRad(x));
+    let log=x=>Math.log10(x);
+    let sqrt=x=>Math.sqrt(x);
+
+    let res=Function("sin,cos,tan,log,sqrt","return "+exp)
+      (sin,cos,tan,log,sqrt);
+
+    display.innerText=res;
+    drawGraph(exp);
+  }catch{display.innerText="Error";}
+}
+
+
+function memClear(){memory=0;}
+function memAdd(){memory+=Number(display.innerText);}
+function memSub(){memory-=Number(display.innerText);}
+function memRecall(){display.innerText=memory;}
+
+
+function toggleMode(m){
+  document.querySelectorAll(".sci")
+    .forEach(e=>e.classList.toggle("hidden",m==="standard"));
+}
+
+
+function drawGraph(expr){
+  const c=document.getElementById("graph");
+  const ctx=c.getContext("2d");
+  c.width=c.offsetWidth; c.height=c.offsetHeight;
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle="#38bdf8";
+  ctx.beginPath();
+
+  let sin=x=>Math.sin(toRad(x));
+  let cos=x=>Math.cos(toRad(x));
+  let tan=x=>Math.tan(toRad(x));
+  let log=x=>Math.log10(x);
+  let sqrt=x=>Math.sqrt(x);
+
+  for(let x=-10;x<=10;x+=0.1){
+    try{
+      let y=Function("x,sin,cos,tan,log,sqrt","return "+expr)
+        (x,sin,cos,tan,log,sqrt);
+      let px=(x+10)/20*c.width;
+      let py=c.height/2 - y*20;
+      if(x===-10) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }catch{}
+  }
+  ctx.stroke();
+}
+</script>
+
+</body>
+</html>
